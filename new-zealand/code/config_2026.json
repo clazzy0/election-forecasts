@@ -1,0 +1,371 @@
+{
+ "n_draws": 100000,
+ "seed": 20261107,
+ "election_day": "2026-11-07",
+ "parties": [
+  "NAT",
+  "LAB",
+  "GRN",
+  "ACT",
+  "NZF",
+  "TOP",
+  "TPM",
+  "TTT",
+  "OTH"
+ ],
+ "poll_adjust": {
+  "_doc": "Structural trims in points, added to the poll aggregate before the calibration adjustment: the 2026 enrolment rule (enrolment closed before voting; 18-24 enrolment 65.5% vs 76.7% in 2023) cuts young-skewing parties. Historical pollster bias is added separately by model.py --adjust-from-calib (default shrink 0.5 x mean final-poll error 2011-2023).",
+  "NAT": 0.0,
+  "LAB": 0.0,
+  "GRN": -0.5,
+  "ACT": 0.0,
+  "NZF": 0.0,
+  "TOP": -0.3,
+  "TPM": -0.2,
+  "TTT": 0.0,
+  "OTH": 0.3
+ },
+ "ttt_centre": 0.4,
+ "vote_error": {
+  "_doc": "official share = centre + loadings x factors. b = right-vs-left bloc swing (Student-t df 5, unit sd), w = National-vs-partners transfer (one-tick split campaign uptake), v = Labour-vs-Green transfer, e = party idiosyncratic. Calibrated to: National final-fortnight RMS error 3.5 (2011-23) scaled to a 9-day horizon with a wider pollster spread, Nat-Lab margin error RMS ~4.6, right-bloc error ~3.5.",
+  "df": 5,
+  "b": {
+   "NAT": 1.7,
+   "ACT": 0.6,
+   "NZF": 0.6,
+   "LAB": -1.7,
+   "GRN": -0.7,
+   "TOP": -0.3,
+   "TPM": -0.1
+  },
+  "w": {
+   "NAT": 2.0,
+   "ACT": -1.0,
+   "NZF": -0.9
+  },
+  "v": {
+   "LAB": 1.4,
+   "GRN": -1.2
+  },
+  "e": {
+   "NAT": 1.3,
+   "LAB": 1.3,
+   "GRN": 1.1,
+   "ACT": 1.0,
+   "NZF": 1.1,
+   "TOP": 1.15,
+   "TPM": 0.55,
+   "TTT": 0.2,
+   "OTH": 0.5
+  },
+  "floor": {
+   "TPM": 0.2,
+   "TTT": 0.05,
+   "OTH": 0.3,
+   "TOP": 0.5
+  }
+ },
+ "specials": {
+  "_doc": "prelim minus official, in points, for a 2023-sized special pool (603k specials, ~21% of votes). 2023: National 39.0 prelim -> 38.08 official, Greens +0.8, TPM won 2 extra electorates on specials. Scaled by s ~ N(mean, sd) because 2026 ended enrolment during voting (late-enrolment block, the most left-leaning slice, is gone; overseas registrations up).",
+  "s_mean": 0.55,
+  "s_sd": 0.15,
+  "party": {
+   "NAT": 0.9,
+   "ACT": 0.1,
+   "NZF": 0.15,
+   "LAB": -0.05,
+   "GRN": -0.75,
+   "TPM": -0.2,
+   "TOP": -0.1,
+   "OTH": -0.05
+  },
+  "nat_margin": 1.3,
+  "tpm_share_maori": -2.0,
+  "grn_share": -0.6
+ },
+ "settlement": {
+  "_doc": "Seat markets: 'consensus of credible reporting', fallback official. Probability the market settles on the election-night (preliminary) count when it differs from the official count. Party-vote markets name official results as primary: priced on official only.",
+  "p_prelim_seats": 0.3
+ },
+ "candidate_swing": {
+  "_doc": "S = swing against National in National-minus-Labour candidate margin. S = k*(38.08 - NAT) + labc + labc_lab*(LAB - LAB_centre) + labc_sd*z. k = National candidate-vote change per point of party-vote change (2017-20: 0.53; 2020-23: 0.75; lower when the loss goes to ACT/NZF voters who back National candidates).",
+  "nat_2023": 38.08,
+  "k_mean": 0.5,
+  "k_sd": 0.15,
+  "k_min": 0.15,
+  "k_max": 0.95,
+  "labc_mean": 2.0,
+  "labc_sd": 2.0,
+  "labc_lab": 0.6,
+  "seat_sd": 5.0,
+  "region_sd": 2.0
+ },
+ "general_overrides": {
+  "_doc": "Expected National-minus-Labour margin at the central swing, replacing the notional-swing value, for seats with 2026 electorate polls or special factors. 'extra_sd' adds seat noise.",
+  "Hutt South": {
+   "exp": -4.0,
+   "why": "Victor Consulting 17-19 Sep Lab 42 / Nat ~30 (Bishop calls it a junk robo-poll); Herald model margin 0.4; notional Nat +2.5; Peters endorsed Bishop"
+  },
+  "Kapiti": {
+   "exp": 2.0,
+   "why": "Curia Sep Nat 43 / Lab 36; CEL Jul Lab +3.9; notional Nat +9.0"
+  },
+  "Mt Albert": {
+   "exp": -6.0,
+   "why": "TU-Curia 1-5 Oct Lab 31 / Nat 26 / Grn 18 / OPP 8; Curia Sep Lab +1; notional Lab +3.7"
+  },
+  "Mt Roskill": {
+   "exp": -4.0,
+   "why": "CEL 1-12 Oct Lab 47 / Nat 29.9 (unknown house effect, ran ~8 pts Labour-friendlier than Curia in Kapiti); notional Nat +9.2"
+  },
+  "West Coast-Tasman": {
+   "exp": 1.0,
+   "why": "TU-Curia 10-17 Sep Nat 36 / Lab 30 / NZF 15 (NZF split already inside the poll); open seat; notional Nat +2.4"
+  },
+  "Tukituki": {
+   "exp": 16.0,
+   "why": "TU-Curia Oct Nat 39 / Lab 22"
+  },
+  "Waitaki": {
+   "exp": 22.0,
+   "why": "TU-Curia Sep Nat 44 / Lab 21"
+  },
+  "Wairarapa": {
+   "shift": -2.0,
+   "extra_sd": 3.0,
+   "why": "NZ First's Ron Mark splits the right vote; Labour's McAnulty (ex-MP) returns"
+  },
+  "Ilam": {
+   "exp": 25.0,
+   "why": "notional runner-up TOP not standing in 2026"
+  }
+ },
+ "special_seats": {
+  "Auckland Central": {
+   "type": "GRN_v_NAT",
+   "exp": 4.0,
+   "sd": 6.0,
+   "why": "TU-Curia 14-21 Oct electorate Grn 39 / Nat 35 / Lab 17; notional Grn +6.4"
+  },
+  "Wellington North": {
+   "type": "GRN_v_LAB",
+   "exp": 1.5,
+   "sd": 6.0,
+   "why": "notional Lab +0.5 on new boundaries; Green incumbent Tamatha Paul vs Labour's Ayesha Verrall; Greens up ~2 on 2023, Labour ~+1; no poll"
+  },
+  "Wellington Bays": {
+   "type": "GRN_v_LAB",
+   "exp": 0.5,
+   "sd": 6.0,
+   "why": "TU-Curia 4-10 Sep Grn 29 / Lab 29 (Genter v Renney); notional Grn +8.6"
+  },
+  "Epsom": {
+   "type": "ACT_v_NAT",
+   "exp": 15.0,
+   "sd": 6.0,
+   "why": "notional ACT +16.9; Seymour v Goldsmith"
+  },
+  "Tāmaki": {
+   "type": "multi",
+   "sd": 6.0,
+   "cands": {
+    "ACT": 24.0,
+    "NAT": 42.0,
+    "LAB": 16.0
+   },
+   "why": "TU-Curia 21-28 Oct NAT 42 / ACT 24 / LAB 16 (n 400); notional ACT +9.1 but van Velden retired; ACT's James Christmas v National's Muralidhar; Labour's Max Harris"
+  },
+  "Northland": {
+   "type": "multi",
+   "sd": 6.0,
+   "cands": {
+    "NAT": 33.0,
+    "NZF": 25.0,
+    "LAB": 21.0
+   },
+   "why": "2023 Nat 35.2 / Lab 22.7 / Jones 3rd; Shane Jones (NZF deputy) standing, NZF ~10.5% nationally vs 6.1 in 2023; Labour's 2023 candidate Prime moved to Te Tai Tokerau"
+  }
+ },
+ "maori_seats": {
+  "_doc": "Candidate shares from 2026 Whakaata Maori-Curia and Mata-Horizon electorate polls, adjusted where noted. Each share + sd*z; TPM common factor N(0, tpm_common_sd) + 1.5*(TPM vote - centre), Labour gets -0.5x the TPM factor. Winner = highest share. IND = independent (non-qualifying: list pool shrinks to 119). Labour 'LAB' in Tamaki Makaurau is Kerrin Leoni: resigned from Labour 23 Oct, still on the ballot and list as Labour, says she would sit as an independent.",
+  "sd": 7.0,
+  "tpm_common_sd": 4.0,
+  "seats": {
+   "Te Tai Tokerau": {
+    "GRN": 23.5,
+    "LAB": 22.5,
+    "TPM": 18.0,
+    "TTT": 11.5
+   },
+   "Te Tai Tonga": {
+    "LAB": 36.0,
+    "TPM": 21.0,
+    "GRN": 19.0,
+    "IND": 18.0
+   },
+   "Ikaroa-Rāwhiti": {
+    "LAB": 40.0,
+    "TPM": 19.0,
+    "GRN": 15.0
+   },
+   "Hauraki-Waikato": {
+    "TPM": 54.0,
+    "LAB": 31.0,
+    "GRN": 10.0
+   },
+   "Te Tai Hauāuru": {
+    "TPM": 46.0,
+    "LAB": 34.0,
+    "NAT": 13.0
+   },
+   "Waiariki": {
+    "TPM": 52.0,
+    "GRN": 20.0,
+    "LAB": 18.0
+   },
+   "Tāmaki Makaurau": {
+    "TPM": 40.0,
+    "GRN": 28.0,
+    "LAB": 24.0
+   }
+  },
+  "notes": {
+   "Te Tai Tokerau": "Curia 5-15 Oct Grn 24 / Lab 18 / TPM 17 / TTT 12; Mata-Horizon 25 Sep-9 Oct Lab 27 / Grn 23 / TPM 19 / TTT 11 (averaged)",
+   "Te Tai Tonga": "Curia 14-24 Sep Lab 36 / TPM 21 / Grn 19 / Ind (Ferris, ex-TPM MP) 18",
+   "Ikaroa-Rāwhiti": "Curia 28 Sep-8 Oct Lab 40 / TPM 19 / Grn 15",
+   "Hauraki-Waikato": "Curia 21 Sep-1 Oct TPM 54 / Lab 31",
+   "Te Tai Hauāuru": "Curia 14-24 Sep TPM 46 / Lab 34 / Nat 13",
+   "Waiariki": "Curia 21 Sep-1 Oct TPM 52 / Grn 20 / Lab 18",
+   "Tāmaki Makaurau": "Curia 5-15 Oct TPM 36 / Lab 34 / Grn 23 and Mata-Horizon Lab 38 / TPM 30, both before Leoni's 23 Oct resignation; Labour share cut ~1/3, spread to TPM and Greens"
+  }
+ },
+ "_doc": "Inputs for lib/elections/nz/model.py (2026 election). Poll centres come from polls.py over a polls CSV; this file holds the error structure, electorate inputs and formation knobs. Vote shares in percent of valid party votes (official count). Margins in points of candidate vote.",
+ "formation": {
+  "_doc": "Judgment knobs. hung[state] = (P left forms, P right forms, P deadlock/other). luxon_* = P(Luxon is the PM appointed | a right-led government forms from that state). new_national_leader splits the non-Luxon National mass. left_pm and deadlock_pm are PM distributions conditional on a Labour-led government or a deadlock bucket (snap election, grand coalition, cross-bloc deal).",
+  "hung": {
+   "H_TOP_M_Rbig": [
+    0.62,
+    0.3,
+    0.08
+   ],
+   "H_TOP_M_Lbig": [
+    0.84,
+    0.1,
+    0.06
+   ],
+   "H_TOP_noM_Rbig": [
+    0.72,
+    0.22,
+    0.06
+   ],
+   "H_TOP_noM_Lbig": [
+    0.85,
+    0.1,
+    0.05
+   ],
+   "H_NZF": [
+    0.04,
+    0.88,
+    0.08
+   ],
+   "H_TTT": [
+    0.03,
+    0.9,
+    0.07
+   ]
+  },
+  "luxon_right_majority": {
+   "R_NA": 0.96,
+   "R_clear": 0.97,
+   "R_thin": 0.95
+  },
+  "luxon_hung_right": 0.8,
+  "new_national_leader": {
+   "Nicola Willis": 0.1,
+   "Other": 0.9
+  },
+  "left_pm": {
+   "Chris Hipkins": 0.98,
+   "Carmel Sepuloni": 0.007,
+   "Chlöe Swarbrick": 0.002,
+   "Other": 0.011
+  },
+  "deadlock_pm": {
+   "Christopher Luxon": 0.25,
+   "Chris Hipkins": 0.4,
+   "Winston Peters": 0.05,
+   "Nicola Willis": 0.06,
+   "David Seymour": 0.01,
+   "Chlöe Swarbrick": 0.01,
+   "Carmel Sepuloni": 0.02,
+   "Other": 0.2
+  },
+  "_history": "29 Oct scan: luxon_hung_right 0.55, Willis 0.30. 30 Oct supervisor (runs/elections/nz-next-pm-20261030/supervisor.md): no pack fact supports 45% leader replacement when the right forms from a hung parliament, and Willis is list-only with ~95% National overhang (Cabinet Manual 6.52), so 0.80 and 0.10 from 31 Oct. The 30 Oct run's logged M used the old values."
+ },
+ "use_simple_average_for": [
+  "TPM",
+  "OTH"
+ ],
+ "coalition": {
+  "_doc": "Judgment knobs for coalition.py; a party counts only with a Cabinet post. greens_cabinet = P(Green Cabinet minister | Labour-led government). tpm_cabinet_needed / _not_needed = P(TPM Cabinet minister | Labour-led, by whether L+G+TOP falls short without TPM seats). right_shape_* and deadlock_shape are leg distributions given a right-led government (majority or hung) or the formation deadlock bucket.",
+  "greens_cabinet": 0.82,
+  "tpm_cabinet_needed": 0.22,
+  "tpm_cabinet_not_needed": 0.04,
+  "tpm_cabinet_given_no_greens_ratio": 0.5,
+  "right_shape_majority": {
+   "National + ACT + NZF": 0.97,
+   "National + ACT": 0.02,
+   "National + NZF": 0.005,
+   "National": 0.003,
+   "Other": 0.002
+  },
+  "right_shape_hung": {
+   "National + ACT + NZF": 0.88,
+   "National + ACT": 0.07,
+   "National + NZF": 0.03,
+   "National": 0.01,
+   "Other": 0.01
+  },
+  "deadlock_shape": {
+   "National + ACT + NZF": 0.3,
+   "Labour + Green": 0.2,
+   "Labour + Green + Maori": 0.05,
+   "Labour": 0.05,
+   "National + Labour": 0.15,
+   "National + ACT": 0.05,
+   "Other": 0.2
+  },
+  "_history": "Nov 4 2026 coalition run: set from R2/R3 (Harman 5 Nov: L+G formal, TPM and Opportunity on C&S; TPM silent to 8 Nov; Labour 'as few parties as possible'; Swarbrick deputy PM line)."
+ },
+ "live": {
+  "_doc": "live.py knobs. Noise in points of share: booth_sd_matched = a place's 2026 swing around its electorate's swing when its own 2023 result is the baseline; booth_sd_unmatched = when the electorate's 2023 figure for the place type is the baseline; elec_sd / elec_sd_margin = electorate swings around the national swing (party share / NAT-LAB candidate margin); adv_lean_sd = 2026 advance-minus-election-day differential vs 2023; growth = ordinary votes 2026/2023 (enrolment rule moves late enrolees out of specials); cutoff_nzdt = places received before this clock are advance places when nothing else says. pm_anchor = (pooled fair, model) per PM leg from the Nov 4 2026 run, applied as a fixed log-odds offset (forecaster formation judgment) to whatever the model says now. prior_run = the model.py run whose poll centres are the prior and whose PM output, with that offset, is the fair shown until the first place reports (Nov 5: re-run with the final Post/Freshwater poll). sys_sd_nat / sys_sd_elec = systematic difference between the places already in and the places still out (points of share, at 0% counted; scales with the share still out). Nov 7 1:15 AM ET: sys_sd_nat 1.5->4.5 and sys_sd_elec 3->6 after the first 1% of places (8 electorates, Auckland Central dominant) projected National 33.0 with sd 3.5 and the fair printed Luxon 93; at 5.7% the same projection was 28.1. The early advance hubs are not a sample of the 2023 advance vote. Nov 7 1:30 AM ET: 3.0 / 3.5 once same-venue 2023 baselines replaced electorate averages for over half the vote and update_seats gained a shared early-count error; 4.5 / 6 had swamped each seat's own data (Nelson projected National +1.5 but priced Labour 91). adv_min_votes = an unmatched place at least this large is an advance hub whatever its report time (Nov 7 1:50 AM ET: hubs reporting after 19:40 were filed as election-day booths and inflated National). Nov 7 2:25 AM ET: growth_mean 1.05->1.09 (advance vote +25% on 2023 at 61% of ordinary votes, election-day ordinary votes lower) and outstanding votes now total minus counted: the old place-count term assumed each place reports once, but 2026 places grow in tranches, which inflated the outstanding vote to a 2.8M total.",
+  "booth_sd_matched": 3.0,
+  "booth_sd_unmatched": 9.0,
+  "elec_sd": 3.0,
+  "elec_sd_margin": 4.5,
+  "adv_lean_sd": 1.5,
+  "growth_mean": 1.09,
+  "growth_sd": 0.06,
+  "cutoff_nzdt": "19:40",
+  "min_var": 0.0025,
+  "cand_lean_scale": 0.8,
+  "pm_anchor": {
+   "Christopher Luxon": [
+    63.1,
+    65.34
+   ],
+   "Chris Hipkins": [
+    29.2,
+    28.47
+   ],
+   "Other": [
+    5.9,
+    4.59
+   ]
+  },
+  "sys_sd_nat": 3.0,
+  "sys_sd_elec": 3.5,
+  "prior_run": "runs/elections/nz-next-pm-20261105",
+  "adv_min_votes": 1500
+ }
+}

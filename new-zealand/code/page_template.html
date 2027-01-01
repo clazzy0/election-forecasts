@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="refresh" content="120">
+<title>New Zealand 2026 · election-night model</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Hydrographic-chart design language, shared with watchlist.html and ak2026. */
+:root {
+  color-scheme: light dark;
+  --paper:#f0f3f2; --paper-deep:#e4ecec; --white:#fbfcfb;
+  --ink:#10222c; --ink-2:#47585f; --ink-3:#7c8a8f;
+  --hairline:#cfdad9; --contour:#bfcecd;
+  --rule:#c62368; --depth:#1b6a99; --ochre:#b07000; --neutral-mark:#93a1a5; --good:#0f7a4a;
+  --nat:#1b6a99; --lab:#c62368; --grn:#2e8b57; --act:#b07000; --nzf:#2b2b2b; --top:#3aa4a8; --tpm:#7b3fa0;
+  --display:"Barlow Condensed",system-ui,sans-serif;
+  --sans:"Barlow",system-ui,sans-serif;
+  --serif:"Source Serif 4",Georgia,serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+  --gutter:clamp(1.15rem,4vw,3.25rem);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#0c171b; --paper-deep:#101d24; --white:#14222a;
+    --ink:#eaf1f2; --ink-2:#a9bcc2; --ink-3:#7f939a;
+    --hairline:#24343b; --contour:#1e2d34;
+    --rule:#d6558a; --depth:#3f8fcc; --ochre:#bd8a24; --neutral-mark:#6b7f87; --good:#3fa877;
+    --nat:#3f8fcc; --lab:#d6558a; --grn:#4fb07a; --act:#bd8a24; --nzf:#c9c9c9; --top:#5cc3c7; --tpm:#a66dd0;
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:clamp(.97rem,.95rem + .12vw,1.03rem);line-height:1.5}
+h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.06;margin:0}
+p{margin:0}
+.wrap{max-width:1400px;margin-inline:auto;padding-inline:var(--gutter)}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--display);font-weight:600;font-size:.78rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-3)}
+.masthead{background:var(--paper-deep);border-bottom:1px solid var(--hairline)}
+.masthead .wrap{padding-block:clamp(1.4rem,3vw,2.2rem)}
+.chartmark{display:flex;flex-wrap:wrap;gap:.3rem 1.5rem;align-items:baseline;justify-content:space-between;padding-bottom:.8rem;margin-bottom:1.3rem;border-bottom:1px solid var(--contour)}
+.chartmark .id{font-family:var(--mono);font-size:.75rem;color:var(--ink-2)}
+h1{font-size:clamp(2.1rem,1.5rem + 2.6vw,3.3rem);letter-spacing:-.012em}
+.standfirst{font-family:var(--serif);color:var(--ink-2);max-width:78ch;margin-top:.5rem;line-height:1.5}
+.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:1.4rem;margin-top:1.5rem}
+.tile .num{font-family:var(--sans);font-weight:600;font-size:clamp(1.8rem,1.3rem + 2vw,2.8rem);line-height:1.05;letter-spacing:-.01em}
+.tile .sub{font-size:.86rem;color:var(--ink-2);margin-top:.15rem}
+.tile .num.d{color:var(--depth)}
+.tile .num.r{color:var(--rule)}
+main{padding-block:clamp(1.6rem,3vw,2.4rem)}
+section{margin-bottom:2.4rem}
+section h2{font-size:1.5rem;margin-bottom:.15rem}
+section .note{font-size:.9rem;color:var(--ink-2);margin-bottom:.7rem;max-width:80ch}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th{font-family:var(--display);font-weight:600;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);text-align:right;padding:.3rem .5rem;border-bottom:1px solid var(--contour);white-space:nowrap}
+td{padding:.26rem .5rem;border-bottom:1px solid var(--hairline);text-align:right;font-family:var(--mono);font-size:.8rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+th.l,td.l{text-align:left;font-family:var(--sans);font-size:.88rem}
+th.l{font-family:var(--display);font-size:.8rem}
+tr.sum td{font-weight:500;border-bottom:none;border-top:1px solid var(--contour)}
+tr.dim td{color:var(--ink-3)}
+.scroll{overflow-x:auto}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1.4rem,3vw,2.4rem)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1.4rem,3vw,2.4rem)}
+.pill{display:inline-block;padding:.05rem .45rem;border-radius:3px;font-family:var(--display);font-size:.78rem;letter-spacing:.04em;color:#fff}
+.buy{background:var(--good)} .watch{background:var(--ochre)} .pass{background:var(--neutral-mark)}
+.seat{display:inline-block;min-width:2.1rem;padding:0 .25rem;border-radius:3px;color:#fff;text-align:center;font-family:var(--mono);font-size:.76rem}
+.bar{position:relative;width:120px;height:12px;background:linear-gradient(var(--contour),var(--contour)) center/1px 100% no-repeat}
+.bar i{position:absolute;top:1px;bottom:1px;border-radius:2px}
+.legend{display:flex;gap:1.1rem;font-size:.84rem;color:var(--ink-2);margin-bottom:.3rem}
+.legend span::before{content:"";display:inline-block;width:14px;height:2px;margin-right:.35rem;vertical-align:middle;background:var(--c)}
+.chart svg{display:block;width:100%;height:auto}
+.chart text{font-family:var(--mono);font-size:11px;fill:var(--ink-3)}
+footer{border-top:1px solid var(--hairline);padding-block:1.2rem 2rem;font-size:.84rem;color:var(--ink-2)}
+footer p{max-width:90ch;margin-bottom:.4rem}
+@media (max-width:1000px){.tiles{grid-template-columns:repeat(2,1fr)}.two,.three{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="masthead"><div class="wrap">
+  <div class="chartmark"><span class="eyebrow">New Zealand general election 2026 · election-night model</span><span class="id" id="stamp"></span></div>
+  <h1 id="headline"></h1>
+  <p class="standfirst" id="standfirst"></p>
+  <div class="tiles">
+    <div class="tile"><div class="eyebrow">Luxon next PM, fair</div><div class="num d" id="t-luxon"></div><div class="sub" id="t-luxon-sub"></div></div>
+    <div class="tile"><div class="eyebrow">Luxon YES ask</div><div class="num" id="t-ask"></div><div class="sub" id="t-ask-sub"></div></div>
+    <div class="tile"><div class="eyebrow">Right bloc majority</div><div class="num" id="t-right"></div><div class="sub" id="t-right-sub"></div></div>
+    <div class="tile"><div class="eyebrow">National seats</div><div class="num" id="t-nat"></div><div class="sub" id="t-nat-sub"></div></div>
+    <div class="tile"><div class="eyebrow">Votes counted</div><div class="num" id="t-count"></div><div class="sub" id="t-count-sub"></div></div>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <section>
+    <h2>Markets against the model</h2>
+    <p class="note">Every open Polymarket leg on the election. Fair is the model after the count so far; edge is net of the 4% fee on the better side; size is quarter Kelly capped at $200 a market and at the depth within 5 cents. Larry trades, the page does not. The desk holds 1,316 Luxon YES at 56.4.</p>
+    <div class="scroll"><table id="markets"></table></div>
+  </section>
+
+  <section class="three">
+    <div>
+      <h2>Seats, night count and projected official</h2>
+      <p class="note">p10 / median / p90 after specials (official) and on the election-night count (night). Overhang is National electorates above its party-vote entitlement.</p>
+      <div class="scroll"><table id="seats"></table></div>
+    </div>
+    <div>
+      <h2>Party vote</h2>
+      <p class="note">Projected official party vote and the night count it comes from; swing is against 2023 on the places in so far.</p>
+      <div class="scroll"><table id="votes"></table></div>
+    </div>
+    <div>
+      <h2>Formation states</h2>
+      <p class="note">Seat states that feed the PM tree (official count). Right = National + ACT + NZ First.</p>
+      <div class="scroll"><table id="states"></table></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Model against the market through the night</h2>
+    <div class="legend"><span style="--c:var(--depth)">Luxon fair</span><span style="--c:var(--ochre)">Luxon YES ask</span><span style="--c:var(--rule)">Right majority, official</span><span style="--c:var(--neutral-mark)">Votes counted %</span></div>
+    <div class="chart" id="history"></div>
+  </section>
+
+  <section>
+    <h2>Electorate by electorate</h2>
+    <p class="note">Places reported, the leader on the count, the projected final preliminary margin (National minus Labour, points, with one standard deviation) and each party's chance of the seat after specials. Flip = chance the seat ends with a different party from its 2023 notional holder; Leader loses = chance the current leader does not hold on. Sorted by uncertainty.</p>
+    <div class="scroll"><table id="electorates"></table></div>
+  </section>
+</main>
+<footer><div class="wrap" id="foot"></div></footer>
+
+<script>
+const DATA = "/*DATA*/";
+const out = DATA.out, rows = DATA.rows, D = DATA.data || {};
+const $ = (id) => document.getElementById(id);
+const f1 = (x) => x == null ? "" : (+x).toFixed(1);
+const pct = (x) => x == null ? "" : x >= 99.5 ? ">99" : x < 0.5 ? "<1" : (+x).toFixed(1);
+const cents = (x) => x == null ? "–" : (x * 100).toFixed(1) + "¢";
+const COL = { NAT: "var(--nat)", LAB: "var(--lab)", GRN: "var(--grn)", ACT: "var(--act)", NZF: "var(--nzf)", TOP: "var(--top)", TPM: "var(--tpm)", TTT: "var(--tpm)", IND: "var(--neutral-mark)" };
+const NAME = { NAT: "National", LAB: "Labour", GRN: "Green", ACT: "ACT", NZF: "NZ First", TOP: "Opportunity", TPM: "Te Pāti Māori", TTT: "Te Tai Tokerau Pty", IND: "Independent" };
+const b = out.bands, pf = out.pm_fair;
+const luxon = rows.find((r) => r.kind === "pm" && r.label === "Christopher Luxon") || {};
+const counted = D.pct_votes || 0;
+
+$("stamp").textContent = `feed ${DATA.feed || "no results yet"} · built ${DATA.built} (${DATA.built_nz})`;
+$("headline").textContent = counted ? `Luxon ${pct(pf["Christopher Luxon"])}% with ${f1(counted)}% of the ordinary vote in` : `Pre-count: Luxon ${pct(pf["Christopher Luxon"])}%, from the Nov 4 poll model`;
+$("standfirst").textContent = counted
+  ? `Night count points to National ${b.night_seats_NAT[1]} / Labour ${b.night_seats_LAB[1]}; after specials National ${b.seats_NAT[1]} / Labour ${b.seats_LAB[1]} in a House of ${b.house[1]}. Right bloc (National + ACT + NZ First) majority ${pct(out.bloc_official.right_NAT_ACT_NZF)}% on the official count, ${pct(out.bloc_night.right_NAT_ACT_NZF)}% on the night count. Hipkins ${pct(pf["Chris Hipkins"])}%.`
+  : `The count starts 7 PM NZDT (1 AM ET). The model prices the overhang, the specials counted after the night and government formation; the market tends to price the headline seat count. Hipkins ${pct(pf["Chris Hipkins"])}%.`;
+$("t-luxon").textContent = pct(pf["Christopher Luxon"]) + "%";
+$("t-luxon-sub").textContent = `Model ${pct(out.pm_official["Christopher Luxon"])}, night-count seats ${pct(out.pm_night["Christopher Luxon"])}. Hipkins ${pct(pf["Chris Hipkins"])}.`;
+$("t-ask").textContent = cents(luxon.yes_ask);
+$("t-ask-sub").textContent = luxon.yes_ask != null ? `Net edge ${luxon.edge_yes > 0 ? "+" : ""}${f1(luxon.edge_yes)} pts. Hipkins YES ask ${cents((rows.find((r) => r.label === "Chris Hipkins") || {}).yes_ask)}.` : "Book unavailable at build.";
+$("t-right").textContent = pct(out.bloc_official.right_NAT_ACT_NZF) + "%";
+$("t-right-sub").textContent = `Night count ${pct(out.bloc_night.right_NAT_ACT_NZF)}%. Left bloc ${pct(out.bloc_official.left_LAB_GRN_TPM)}%. Any bloc ${pct(out.any_bloc_majority.official)}%.`;
+$("t-nat").textContent = `${b.seats_NAT[1]}`;
+$("t-nat-sub").textContent = `Official ${b.seats_NAT[0]}–${b.seats_NAT[2]}; night ${b.night_seats_NAT[1]}. Electorates ${b.nat_electorates[1]}, overhang ${b.nat_overhang[1]} (P ${pct(out.p_nat_overhang)}%). House ${b.house[1]}.`;
+$("t-count").textContent = counted ? f1(counted) + "%" : "0%";
+$("t-count-sub").textContent = counted ? `${D.n_with_data} of 71 electorates reporting. Growth vs 2023 ordinary votes ${(+D.growth).toFixed(2)}.` : "Advance places report first from 7 PM NZDT, election-day booths to about 11:30 PM.";
+
+function markets() {
+  const order = ["next-prime-minister-of-new-zealand-174", "new-zealand-legislative-election-winner", "new-zealand-election-2nd-place-393", "nz-election-national-party-of-seats", "nz-election-labour-party-of-seats", "new-zealand-election-any-bloc-wins-a-majority", "which-coalition-will-form-the-next-new-zealand-government", "which-parties-will-be-part-of-the-next-government-of-new-zealand", "nz-election-popular-vote-margin-of-victory", "nz-election-labour-v-national-of-party-list-vote", "nz-election-opportunity-party-of-seats", "new-zealand-election-3rd-place"];
+  const title = { "next-prime-minister-of-new-zealand-174": "Next Prime Minister", "new-zealand-legislative-election-winner": "Most seats", "new-zealand-election-2nd-place-393": "2nd most seats", "new-zealand-election-3rd-place": "3rd most seats", "nz-election-national-party-of-seats": "National seats", "nz-election-labour-party-of-seats": "Labour seats", "nz-election-opportunity-party-of-seats": "Opportunity seats", "which-coalition-will-form-the-next-new-zealand-government": "Coalition (Cabinet posts)", "which-parties-will-be-part-of-the-next-government-of-new-zealand": "Party in government", "new-zealand-election-any-bloc-wins-a-majority": "Any bloc wins a majority", "nz-election-popular-vote-margin-of-victory": "Party-vote margin", "nz-election-labour-v-national-of-party-list-vote": "Labour beats National on party vote" };
+  let html = "<tr><th class='l'>Market</th><th class='l'>Leg</th><th>Fair</th><th>YES ask</th><th>NO ask</th><th>Edge YES</th><th>Edge NO</th><th>Best</th><th>Size</th><th>Depth 5c</th><th class='l'>Holds</th></tr>";
+  for (const ev of order) {
+    const legs = rows.filter((r) => r.event === ev).sort((a, c) => c.fair - a.fair);
+    if (!legs.length) continue;
+    for (const r of legs) {
+      if (r.fair < 0.5 && (r.edge == null || r.edge < 4) && !r.holds) continue;
+      const cls = r.edge != null && r.edge >= 6 && r.size > 0 ? "buy" : r.edge != null && r.edge >= 4 ? "watch" : "pass";
+      const txt = cls === "buy" ? `BUY ${r.side} ≤ ${r.ask}` : cls === "watch" ? `WATCH ${r.side}` : "PASS";
+      html += `<tr class="${cls === "pass" && r.fair < 3 ? "dim" : ""}"><td class="l">${title[ev] || ev}</td><td class="l">${r.label}</td><td>${pct(r.fair)}</td><td>${cents(r.yes_ask)}</td><td>${cents(r.no_ask)}</td><td>${r.edge_yes == null ? "" : (r.edge_yes > 0 ? "+" : "") + f1(r.edge_yes)}</td><td>${r.edge_no == null ? "" : (r.edge_no > 0 ? "+" : "") + f1(r.edge_no)}</td><td><span class="pill ${cls}">${txt}</span></td><td>${cls === "buy" ? "$" + r.size : ""}</td><td>${Math.round(r.side === "NO" ? r.depth_no : r.depth_yes)}</td><td class="l">${r.holds ? `${r.holds[1]} ${r.holds[0]} @ ${r.holds[2]}` : ""}</td></tr>`;
+    }
+  }
+  $("markets").innerHTML = html;
+}
+
+function seats() {
+  const P = ["NAT", "LAB", "GRN", "ACT", "NZF", "TOP", "TPM"];
+  let html = "<tr><th class='l'>Party</th><th>Night p10/50/90</th><th>Official p10/50/90</th><th>Ladder legs</th></tr>";
+  const ladders = { NAT: out.seat_ladders.national, LAB: out.seat_ladders.labour, TOP: out.seat_ladders.top };
+  for (const p of P) {
+    const n = b["night_seats_" + p], o = b["seats_" + p];
+    const lad = ladders[p] ? Object.entries(ladders[p]).filter(([k, v]) => v >= 1).map(([k, v]) => `${k} ${pct(v)}`).join(" · ") : "";
+    html += `<tr><td class="l"><span class="seat" style="background:${COL[p]}">${p}</span> ${NAME[p]}</td><td>${n[0]} / <b>${n[1]}</b> / ${n[2]}</td><td>${o[0]} / <b>${o[1]}</b> / ${o[2]}</td><td class="l" style="font-family:var(--mono);font-size:.76rem">${lad}</td></tr>`;
+  }
+  html += `<tr class="sum"><td class="l">Right bloc</td><td>${b.right_bloc_night.join(" / ")}</td><td>${b.right_bloc.join(" / ")}</td><td class="l">majority ${pct(out.bloc_night.right_NAT_ACT_NZF)} night · ${pct(out.bloc_official.right_NAT_ACT_NZF)} official</td></tr>`;
+  html += `<tr class="sum"><td class="l">Left bloc (Lab + Grn + TPM)</td><td></td><td>${b.left_bloc.join(" / ")}</td><td class="l">majority ${pct(out.bloc_official.left_LAB_GRN_TPM)} · with TOP ${pct(out.bloc_official.LAB_GRN_TPM_TOP)}</td></tr>`;
+  html += `<tr class="sum"><td class="l">House</td><td>${b.house_night.join(" / ")}</td><td>${b.house.join(" / ")}</td><td class="l">National electorates ${b.nat_electorates.join(" / ")}, overhang ${b.nat_overhang.join(" / ")}</td></tr>`;
+  $("seats").innerHTML = html;
+}
+
+function votes() {
+  const P = ["NAT", "LAB", "GRN", "ACT", "NZF", "TOP", "TPM"];
+  const proj = D.national_proj || {}, sw = D.nat_swing || {};
+  let html = "<tr><th class='l'>Party</th><th>Counted</th><th>Swing v 2023</th><th>Night proj</th><th>Official p10/50/90</th></tr>";
+  const nat = DATA.national.party || {}, tot = Object.values(nat).reduce((s, v) => s + (v.votes || 0), 0);
+  for (const p of P) {
+    const c = nat[p] ? (tot ? 100 * nat[p].votes / tot : null) : null;
+    html += `<tr><td class="l"><span class="seat" style="background:${COL[p]}">${p}</span> ${NAME[p]}</td><td>${c == null ? "" : f1(c)}</td><td>${sw[p] == null || !counted ? "" : (sw[p] > 0 ? "+" : "") + f1(sw[p])}</td><td>${proj[p] ? `${f1(proj[p].mean)} ± ${f1(proj[p].sd)}` : ""}</td><td>${b["vote_" + p].map(f1).join(" / ")}</td></tr>`;
+  }
+  html += `<tr class="sum"><td class="l">National minus Labour</td><td></td><td></td><td></td><td>${b.nat_minus_lab.map(f1).join(" / ")}</td></tr>`;
+  html += `<tr class="sum"><td class="l">P(Opportunity under 5%)</td><td colspan="4">${pct(out.p_top_below_5)}% · P(NZ First under 5%) ${pct(out.p_nzf_below_5)}% · P(Labour ahead on party vote) ${pct(out.labour_more_party_votes)}%</td></tr>`;
+  $("votes").innerHTML = html;
+}
+
+function states() {
+  const doc = { R_clear: "right majority, 1+ spare", R_thin: "right exactly at the line", R_NA: "National + ACT majority", H_TOP_M_Rbig: "hung, left needs TOP and TPM, right larger", H_TOP_M_Lbig: "hung, left needs TOP and TPM, left larger", H_TOP_noM_Lbig: "hung, L+G+TOP majority, left larger", H_TOP_noM_Rbig: "hung, L+G+TOP majority, right larger", H_NZF: "hung, only NZ First completes the left", H_TTT: "right short by the TTT seat", L_LGM: "L+G+TPM majority", L_LG: "Labour + Green majority" };
+  let html = "<tr><th class='l'>State</th><th>Official</th><th>Night</th></tr>";
+  const keys = Object.keys(out.states_official).sort((a, c) => out.states_official[c] - out.states_official[a]);
+  for (const k of keys) html += `<tr><td class="l">${doc[k] || k}</td><td>${pct(out.states_official[k])}</td><td>${pct(out.states_night[k] || 0)}</td></tr>`;
+  html += `<tr class="sum"><td class="l">Who forms: right / left / deadlock</td><td colspan="2">${f1(out.who_forms_official.right)} / ${f1(out.who_forms_official.left)} / ${f1(out.who_forms_official.other)}</td></tr>`;
+  $("states").innerHTML = html;
+}
+
+function history() {
+  const H = DATA.hist || [];
+  if (H.length < 2) { $("history").innerHTML = "<p class='note'>History starts with the second cycle.</p>"; return; }
+  const W = 1200, Hh = 260, L = 40, R = 10, T = 10, B = 28;
+  const x = (i) => L + (i / (H.length - 1)) * (W - L - R);
+  const y = (v) => T + (1 - v / 100) * (Hh - T - B);
+  const line = (key, col, scale = 1) => `<path fill="none" stroke="${col}" stroke-width="2" d="${H.map((h, i) => (h[key] == null || h[key] === "" ? null : `${i ? "L" : "M"}${x(i).toFixed(1)},${y(+h[key] * scale).toFixed(1)}`)).filter(Boolean).join(" ")}"/>`;
+  let svg = `<svg viewBox="0 0 ${W} ${Hh}">`;
+  for (const g of [0, 25, 50, 75, 100]) svg += `<line x1="${L}" x2="${W - R}" y1="${y(g)}" y2="${y(g)}" stroke="var(--hairline)"/><text x="${L - 6}" y="${y(g) + 4}" text-anchor="end">${g}</text>`;
+  svg += line("luxon", "var(--depth)") + line("ask_luxon", "var(--ochre)", 100) + line("right_maj", "var(--rule)") + line("pct_votes", "var(--neutral-mark)");
+  const ticks = [0, Math.floor(H.length / 2), H.length - 1];
+  for (const i of ticks) svg += `<text x="${x(i)}" y="${Hh - 8}" text-anchor="middle">${new Date(H[i].at).toLocaleTimeString("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit" })} ET</text>`;
+  $("history").innerHTML = svg + "</svg>";
+}
+
+function electorates() {
+  const E = DATA.electorates.slice().sort((a, c) => (Math.max(...Object.values(c.p_win)) - Math.max(...Object.values(a.p_win))) * -1);
+  let html = "<tr><th class='l'>Electorate</th><th>Places</th><th>Votes</th><th class='l'>Leader</th><th>Lead %</th><th>Proj NAT−LAB</th><th class='l'>P(win) after specials</th><th>Flip v 2023</th><th>Leader loses</th><th></th></tr>";
+  for (const e of E) {
+    const pw = Object.entries(e.p_win).sort((a, c) => c[1] - a[1]);
+    const chips = pw.filter(([p, v]) => v >= 1).map(([p, v]) => `<span class="seat" style="background:${COL[p] || "var(--neutral-mark)"}" title="${NAME[p] || p}">${p} ${pct(v)}</span>`).join(" ");
+    const top = pw[0], w = Math.max(0, (top[1] - 50)) * 2;
+    const lean = top[0] === "NAT" || top[0] === "ACT" || top[0] === "NZF" ? "left:50%;background:var(--depth)" : "right:50%;background:var(--rule)";
+    html += `<tr class="${top[1] >= 99 ? "dim" : ""}"><td class="l">${e.seat}${e.kind === "maori" ? " (M)" : ""}</td><td>${e.places || ""}${e.pct_places != null ? ` (${f1(e.pct_places)}%)` : ""}</td><td>${e.votes ? e.votes.toLocaleString("en-US") : ""}</td><td class="l">${e.leader ? `<span class="seat" style="background:${COL[e.leader] || "var(--neutral-mark)"}">${e.leader}</span>` : ""}</td><td>${e.lead_pct != null ? f1(e.lead_pct) : ""}</td><td>${e.proj_margin_nat_lab != null ? `${e.proj_margin_nat_lab > 0 ? "+" : ""}${f1(e.proj_margin_nat_lab)} ± ${f1(e.proj_margin_sd)}` : e.margin_band ? `${e.margin_band[1] > 0 ? "+" : ""}${f1(e.margin_band[1])} (${f1(e.margin_band[0])} to ${f1(e.margin_band[2])})` : ""}</td><td class="l">${chips}</td><td>${pct(e.p_flip_from_2023)}</td><td>${e.p_leader_loses != null ? pct(e.p_leader_loses) : ""}</td><td><div class="bar"><i style="${lean};width:${w / 2}%"></i></div></td></tr>`;
+  }
+  $("electorates").innerHTML = html;
+}
+
+markets(); seats(); votes(); states(); history(); electorates();
+$("foot").innerHTML = `<p>Feed: Electoral Commission media feed (media.election.net.nz/xml), polled every 2 minutes on the night. Prior: lib/elections/nz/model.py run of Nov 4, 2026 (Luxon 63.1 pooled, model 65.3). Estimator: lib/elections/nz/live.py; booth baseline lib/elections/nz/booths.py (2023 results on 2026 boundaries, parents in boundaries_2025.json). Fair values are logged to the ledger each cycle. Times in ET.</p>
+<p>Specials in 2023 cut National 0.9 points and flipped Nelson, Te Atatū, Tāmaki Makaurau and Te Tai Tokerau; the 2026 enrolment rule shrinks that pool (scale ${0.55} ± 0.15 in the model). Seat-count markets settle on "consensus of credible reporting": ladders blend 70% official / 30% night count. PM legs carry the Nov 4 forecaster adjustment as a fixed log-odds offset.</p>`;
+</script>
+</body>
+</html>
